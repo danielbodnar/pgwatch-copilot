@@ -4,6 +4,10 @@
 
 > GSoC 2026 Proposal Demo — _Implement AI copilot for pgwatch_
 
+<p align="center">
+  <img src="CLI.png" alt="pgwatch-copilot CLI Preview" width="700">
+</p>
+
 ## Overview
 
 pgwatch-copilot is a standalone, CLI-based AI copilot that allows engineers to analyze PostgreSQL metrics collected by pgwatch using **natural language prompts**. It connects directly to the pgwatch measurements database and provides intelligent analysis of performance metrics.
