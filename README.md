@@ -51,41 +51,80 @@ pgwatch-copilot is a standalone, CLI-based AI copilot that allows engineers to a
 pgwatch-copilot/
 ├── cmd/
 │   └── pgwatch-copilot/
-│       └── main.go              # Entry point, flag parsing, setup
+│       └── main.go              # Entry point
 ├── internal/
-│   ├── db/
-│   │   └── connection.go        # PostgreSQL connection pool & query helpers
-│   ├── metrics/
-│   │   └── discovery.go         # Metric table discovery & data querying
-│   ├── analyzer/
-│   │   └── analyzer.go          # Metric analysis & insight generation
 │   ├── ai/
-│   │   └── client.go            # LLM integration (OpenAI + Ollama)
-│   └── cli/
-│       └── repl.go              # Interactive REPL & command handling
+│   │   ├── client.go            # LLM integration (OpenAI + Ollama)
+│   │   ├── client_test.go       # AI client tests
+│   │   └── context.go           # Context building for AI prompts
+│   ├── analyzer/
+│   │   ├── analyzer.go          # Metric analysis & insight generation
+│   │   └── analyzer_test.go     # Analyzer tests
+│   ├── cmd/
+│   │   ├── root.go              # Root command & flag definitions
+│   │   ├── interactive.go       # Interactive REPL
+│   │   ├── analyze.go           # Analyze command
+│   │   ├── ask.go               # AI ask command
+│   │   ├── generate.go          # SQL generation command
+│   │   ├── metrics.go           # Metrics listing
+│   │   ├── status.go            # Health status command
+│   │   ├── sql.go               # Raw SQL command
+│   │   ├── load.go              # Data loading command
+│   │   └── version.go           # Version command
+│   ├── db/
+│   │   ├── connection.go        # PostgreSQL connection & queries
+│   │   └── connection_test.go   # Connection tests
+│   ├── metrics/
+│   │   └── discovery.go         # Metric table discovery
+│   └── ui/
+│       └── theme.go             # Terminal styling & ASCII art
 ├── scripts/
-│   └── sample_data.sql          # Sample pgwatch metrics for demo
+│   ├── sample_data.sql          # Sample pgwatch metrics
+│   ├── create_ecommerce_db.sql  # Demo database setup
+│   └── ...                      # Additional SQL scripts
+├── run.bat                      # Windows quick-run script
 ├── go.mod
 ├── go.sum
 └── README.md
 ```
+
+## Dependencies
+
+| Package | Version | Description |
+|---------|---------|-------------|
+| [github.com/spf13/cobra](https://github.com/spf13/cobra) | v1.10.2 | CLI framework |
+| [github.com/jackc/pgx/v5](https://github.com/jackc/pgx) | v5.8.0 | PostgreSQL driver |
+| [github.com/charmbracelet/lipgloss](https://github.com/charmbracelet/lipgloss) | v1.1.0 | Terminal styling |
 
 ## Quick Start
 
 ### Prerequisites
 
 - **Go 1.21+** — [Install Go](https://go.dev/dl/)
-- **PostgreSQL** — Running instance with pgwatch metrics database
+- **PostgreSQL 12+** — Running instance with pgwatch metrics database
 - **OpenAI API key** _(optional)_ — For AI-powered analysis
-- **Ollama** _(optional)_ — For local LLM inference
+- **Ollama** _(optional)_ — For local LLM inference without API costs
 
 ### Build
 
 ```bash
-git clone https://github.com/pgwatch-copilot
+# Clone the repository
+git clone https://github.com/YOUR_USERNAME/pgwatch-copilot
 cd pgwatch-copilot
+
+# Download dependencies
+go mod download
+
+# Build the binary
 go build -o pgwatch-copilot ./cmd/pgwatch-copilot/
+
+# Or build for Windows
+go build -o pgwatch-copilot.exe ./cmd/pgwatch-copilot/
 ```
+
+### Windows Quick Run
+
+Double-click `run.bat` to build and launch the interactive REPL.
 
 ### Setup Sample Data (Demo)
 
@@ -205,6 +244,48 @@ Run this query? (y/n):
 | `COPILOT_AI_PROVIDER` | AI provider (`openai`/`ollama`) | `openai`                 |
 | `COPILOT_AI_MODEL`    | AI model override               | auto-detect              |
 | `OLLAMA_URL`          | Ollama base URL                 | `http://localhost:11434` |
+
+## Development
+
+### Running Tests
+
+```bash
+# Run all tests
+go test ./...
+
+# Run tests with coverage
+go test -cover ./...
+
+# Run tests verbosely
+go test -v ./...
+```
+
+### Code Structure
+
+The project follows Go best practices:
+
+- **`cmd/`** — Application entry points
+- **`internal/`** — Private application code (not importable by external packages)
+  - **`ai/`** — AI/LLM client abstraction (supports OpenAI and Ollama)
+  - **`analyzer/`** — Metric analysis logic and heuristics
+  - **`cmd/`** — Cobra command definitions
+  - **`db/`** — Database connection and query helpers
+  - **`metrics/`** — Metric discovery and schema introspection
+  - **`ui/`** — Terminal styling, colors, and ASCII art
+- **`scripts/`** — SQL scripts for demo data
+
+### Adding New Commands
+
+1. Create a new file in `internal/cmd/` (e.g., `mycommand.go`)
+2. Define the command using `cobra.Command`
+3. Register it in `internal/cmd/root.go` via `rootCmd.AddCommand()`
+
+### Adding New AI Providers
+
+The AI client in `internal/ai/client.go` supports multiple providers:
+- Implement the provider-specific API call
+- Add a new `Provider` constant
+- Update `IsConfigured()` and the chat completion logic
 
 ## How It Integrates with pgwatch
 
