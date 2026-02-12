@@ -354,5 +354,3 @@ This project is a proof-of-concept for the **GSoC 2026** proposal: _"Implement A
 - **CLI/UX design** — Interactive REPL, colored output, ASCII art
 
 ## License
-
-MIT
