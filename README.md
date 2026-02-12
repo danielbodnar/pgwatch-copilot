@@ -109,7 +109,7 @@ pgwatch-copilot/
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/pgwatch-copilot
+git clone https://github.com/AhmedOsamaAli/pgwatch-copilot
 cd pgwatch-copilot
 
 # Download dependencies
