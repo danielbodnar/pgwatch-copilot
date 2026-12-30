@@ -29,3 +29,5 @@ require (
 	golang.org/x/sys v0.30.0 // indirect
 	golang.org/x/text v0.29.0 // indirect
 )
+
+replace github.com/jackc/pgx/v5 v5.8.0 => patch.socket.dev/gopatch/7725bc4a-ee16-4a03-b416-e870c40f3fcd/v5 v5.8.0-socketpatch.1
